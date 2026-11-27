@@ -1,0 +1,32 @@
+[package]
+name = "communitywatch-net"
+description = "libp2p-based mesh transport for CommunityWatch (TCP/Noise/Yamux + mDNS)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+communitywatch-core.workspace = true
+
+libp2p = { version = "0.53", default-features = false, features = [
+    "tokio",
+    "tcp",
+    "noise",
+    "yamux",
+    "mdns",
+    "identify",
+    "ping",
+    "gossipsub",
+    "kad",
+    "macros",
+] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time"] }
+futures = "0.3"
+thiserror.workspace = true
+tracing = "0.1"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "test-util"] }
