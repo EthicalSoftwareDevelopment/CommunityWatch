@@ -1,0 +1,18 @@
+[package]
+name = "communitywatch-core"
+description = "P2P core: identity, topics, signed alerts and the decentralized bulletin board"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+communitywatch-proto.workspace = true
+prost.workspace = true
+ed25519-dalek.workspace = true
+sha2.workspace = true
+rand.workspace = true
+hex.workspace = true
+thiserror.workspace = true
