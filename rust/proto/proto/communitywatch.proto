@@ -1,0 +1,61 @@
+// CommunityWatch wire protocol — documentation/reference schema.
+//
+// NOTE: this file is kept for review and cross-language codegen only. The Rust
+// build derives the same messages directly on structs in `src/lib.rs` so that no
+// `protoc` install is required. Keep the two in sync.
+
+syntax = "proto3";
+package communitywatch.v1;
+
+// The kind of alert carried in an Alert message.
+enum AlertType {
+  ALERT_TYPE_PANIC = 0;          // emergency panic button
+  ALERT_TYPE_REPORT = 1;         // non-emergency incident report
+  ALERT_TYPE_PATROL_CHECKIN = 2; // routine patrol check-in
+}
+
+// The kind of record stored on the decentralized bulletin board.
+enum RecordKind {
+  RECORD_KIND_ACTIVE_INCIDENT = 0;
+  RECORD_KIND_PATROL_ROSTER = 1;
+  RECORD_KIND_ANNOUNCEMENT = 2;
+  RECORD_KIND_REVOCATION = 3;    // signed tombstone (POPIA deletion request)
+}
+
+// A neighbourhood alert broadcast on a suburb GossipSub topic.
+message Alert {
+  AlertType alert_type = 1;
+  double latitude = 2;
+  double longitude = 3;
+  uint64 timestamp_ms = 4;
+  uint64 nonce = 5;
+  string author = 6;            // peer id (public-key fingerprint)
+  bytes author_pubkey = 7;      // raw 32-byte Ed25519 public key
+  string text = 8;
+  string voice_clip_cid = 9;    // content id of an attached voice clip
+  bytes signature = 10;         // Ed25519 over the canonical field encoding
+}
+
+// A periodic location update shared by a patrolling peer.
+message LocationUpdate {
+  string author = 1;
+  bytes author_pubkey = 2;
+  double latitude = 3;
+  double longitude = 4;
+  uint64 timestamp_ms = 5;
+  uint64 nonce = 6;
+  bytes signature = 7;
+}
+
+// A signed, TTL-bounded record published to the DHT bulletin board.
+message BulletinRecord {
+  RecordKind kind = 1;
+  bytes key = 2;              // canonical bulletin-board key
+  bytes payload = 3;          // opaque, application-defined
+  uint64 ttl_seconds = 4;     // peers MUST purge after expiry (max 96h)
+  uint64 lamport = 5;         // logical clock ordering
+  uint64 created_at_ms = 6;
+  string author = 7;
+  bytes author_pubkey = 8;
+  bytes signature = 9;
+}
