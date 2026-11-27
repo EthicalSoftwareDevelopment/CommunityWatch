@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CommunityWatch</string>
+    <string name="demo_banner">Experimental demo — not for real-life safety use. See DISCLAIMER.md.</string>
+    <string name="panic_button_label">PANIC</string>
+    <string name="panic_hint">Press and hold to alert your suburb</string>
+
+    <string name="channel_service_name">Protection active</string>
+    <string name="channel_service_desc">Keeps CommunityWatch connected to your suburb while the screen is off.</string>
+    <string name="channel_alerts_name">Neighbourhood alerts</string>
+    <string name="channel_alerts_desc">Emergency panic alerts and incident reports from your suburb.</string>
+
+    <string name="service_notification_title">CommunityWatch is active</string>
+    <string name="service_notification_text">Connected to your neighbourhood network.</string>
+</resources>

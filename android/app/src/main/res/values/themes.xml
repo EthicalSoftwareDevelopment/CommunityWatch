@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compose owns the real theming; this XML theme just removes the action
+         bar and sets a sensible window background for the pre-Compose frame. -->
+    <style name="Theme.CommunityWatch" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>
