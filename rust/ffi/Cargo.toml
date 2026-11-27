@@ -1,0 +1,24 @@
+[package]
+name = "communitywatch-ffi"
+description = "UniFFI bindings exposing the CommunityWatch core to Kotlin/Swift"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[lib]
+name = "communitywatch_ffi"
+crate-type = ["lib", "cdylib"]
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi-bindgen.rs"
+
+[dependencies]
+communitywatch-core.workspace = true
+communitywatch-net.workspace = true
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time"] }
+thiserror.workspace = true
+uniffi = { version = "0.28", features = ["cli"] }
