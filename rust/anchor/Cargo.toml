@@ -1,0 +1,17 @@
+[package]
+name = "communitywatch-anchor"
+description = "Headless anchor/relay node for a CommunityWatch suburb"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "communitywatch-anchor"
+path = "src/main.rs"
+
+[dependencies]
+communitywatch-core.workspace = true
+hex.workspace = true
