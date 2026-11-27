@@ -1,0 +1,88 @@
+# ============================================================
+# NOTE: this file intentionally does NOT ignore:
+#   - Cargo.lock            (committed: reproducible builds for our binaries)
+#   - gradle/wrapper/…      (the Gradle wrapper JAR is meant to be committed)
+#   - rust/proto/proto/*.proto, .udl  (hand-written schema source)
+#   - .github/, scripts/, docs       (source)
+# ============================================================
+
+# ---- Rust ----
+/target/
+**/*.rs.bk
+**/*.profraw
+**/*.profdata
+**/*.lcov
+perf.data*
+flamegraph.svg
+
+# ---- Android / Gradle ----
+# Caches & per-project state
+.gradle/
+.kotlin/
+# Per-machine SDK path + (often) signing config — NEVER commit
+local.properties
+*.iml
+
+# Build outputs
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+output-metadata.json
+*.hprof
+*.apk
+*.aab
+android/app/release/
+
+# Signing material — NEVER commit
+*.jks
+*.keystore
+*.p12
+
+# ---- Generated UniFFI / JNI bindings ----
+# Produced by scripts/gen-bindings.ps1 and cargo-ndk; regenerate, don't commit.
+android/app/src/main/java/uniffi/
+android/app/src/main/jniLibs/
+
+# ---- Secrets / local overrides ----
+.env
+.env.*
+*.local
+secrets.properties
+
+# ---- IDE / editor ----
+.idea/
+.vscode/
+.fleet/
+.settings/
+.project
+.classpath
+*.swp
+*.swo
+*~
+*.bak
+*.orig
+*.rej
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+*.stackdump
+
+# ---- Logs / temp ----
+*.log
+*.tmp
+/tmp/
+
+# ---- Coverage / reports ----
+coverage/
+lcov.info
+tarpaulin-report.*
+
+# ---- Future coordinator dashboard (Tauri / Electron) ----
+node_modules/
+dist/
+.pnpm-store/
+

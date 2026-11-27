@@ -1,0 +1,44 @@
+# CommunityWatch — Rust P2P core workspace
+#
+# Layout mirrors the architecture roadmap (see ARCHITECTURE.md §2.2).
+[workspace]
+resolver = "2"
+members = [
+    "rust/proto",
+    "rust/core",
+    "rust/net",
+    "rust/ffi",
+    "rust/anchor",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+license = "MIT OR Apache-2.0"
+authors = ["CommunityWatch Contributors"]
+repository = "https://github.com/communitywatch/communitywatch"
+
+[workspace.dependencies]
+communitywatch-proto = { path = "rust/proto" }
+communitywatch-core = { path = "rust/core" }
+communitywatch-net = { path = "rust/net" }
+
+# Wire format
+prost = "0.13"
+
+# Crypto / identity
+ed25519-dalek = "2"
+sha2 = "0.10"
+rand = "0.8"
+hex = "0.4"
+
+# Errors
+thiserror = "1"
+
+# Release profile tuned for small Android .so payloads.
+[profile.release]
+lto = "thin"
+codegen-units = 1
+opt-level = "z"
+strip = true
