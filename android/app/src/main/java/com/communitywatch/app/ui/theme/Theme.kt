@@ -15,6 +15,15 @@ import androidx.compose.ui.platform.LocalContext
 private val Indigo = Color(0xFF3F51B5)
 private val SafetyOrange = Color(0xFFFF6D00)
 
+/** Pale sky-blue app background used on the Home tab. */
+val SkyBlue = Color(0xFFE3F2FD)
+
+/** Green used for the one-tap Alert action. */
+val AlertGreen = Color(0xFF2E7D32)
+
+/** Darker green shown while the Alert button is pressed. */
+val AlertGreenPressed = Color(0xFF1B5E20)
+
 private val LightColors = lightColorScheme(
     primary = Indigo,
     secondary = SafetyOrange,

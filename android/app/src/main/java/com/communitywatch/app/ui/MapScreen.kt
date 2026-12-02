@@ -8,8 +8,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -37,15 +40,20 @@ private const val LAYER_ID = "crime-pins-layer"
 private val JOHANNESBURG = LatLng(-26.2041, 28.0473)
 
 /**
- * MapLibre map centred on Johannesburg. Tap anywhere to drop a crime pin
- * (rendered as a red circle via a GeoJSON source + circle layer).
+ * MapLibre map centred on Johannesburg. Pins come from the shared [MainViewModel.pins]
+ * list (so an alert or a manual tap both show up and are remembered across tabs);
+ * tapping the map adds a new pin.
  */
 @Composable
-fun MapScreen(modifier: Modifier = Modifier) {
+fun MapScreen(
+    pins: List<Pin>,
+    onAddPin: (Double, Double) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val mapView = remember { MapView(context).apply { onCreate(null) } }
-    val pins = remember { mutableStateListOf<LatLng>() }
+    val sourceRef = remember { mutableStateOf<GeoJsonSource?>(null) }
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -72,7 +80,8 @@ fun MapScreen(modifier: Modifier = Modifier) {
                 .zoom(12.5)
                 .build()
             map.setStyle(Style.Builder().fromUri(STYLE_URL)) { style ->
-                style.addSource(GeoJsonSource(SOURCE_ID, toFeatureCollection(pins)))
+                val source = GeoJsonSource(SOURCE_ID, toFeatureCollection(pins))
+                style.addSource(source)
                 style.addLayer(
                     CircleLayer(LAYER_ID, SOURCE_ID).withProperties(
                         PropertyFactory.circleRadius(9f),
@@ -81,15 +90,19 @@ fun MapScreen(modifier: Modifier = Modifier) {
                         PropertyFactory.circleStrokeColor("#FFFFFF"),
                     ),
                 )
+                sourceRef.value = source
             }
             map.addOnMapClickListener { latLng ->
-                pins.add(latLng)
-                map.style?.getSourceAs<GeoJsonSource>(SOURCE_ID)
-                    ?.setGeoJson(toFeatureCollection(pins))
+                onAddPin(latLng.latitude, latLng.longitude)
                 true
             }
         }
         onDispose { }
+    }
+
+    // Keep the rendered pins in sync with the shared pin list.
+    LaunchedEffect(pins.size) {
+        sourceRef.value?.setGeoJson(toFeatureCollection(pins))
     }
 
     Box(modifier = modifier.fillMaxSize()) {
@@ -110,7 +123,7 @@ fun MapScreen(modifier: Modifier = Modifier) {
     }
 }
 
-private fun toFeatureCollection(pins: List<LatLng>): FeatureCollection {
+private fun toFeatureCollection(pins: List<Pin>): FeatureCollection {
     val features = pins.map { Feature.fromGeometry(Point.fromLngLat(it.longitude, it.latitude)) }
     return FeatureCollection.fromFeatures(features.toTypedArray())
 }

@@ -2,8 +2,8 @@
 <resources>
     <string name="app_name">CommunityWatch</string>
     <string name="demo_banner">Experimental demo — not for real-life safety use. See DISCLAIMER.md.</string>
-    <string name="panic_button_label">PANIC</string>
-    <string name="panic_hint">Demo only — no alert is sent yet.</string>
+    <string name="alert_button_label">ALERT</string>
+    <string name="alert_hint">Tap to send your current location to your suburb.</string>
 
     <string name="tab_home">Home</string>
     <string name="tab_forum">Forum</string>
@@ -18,12 +18,15 @@
     <string name="forum_send">Send</string>
 
     <string name="map_hint">Tap the map to drop a crime pin</string>
-    <string name="map_clear">Clear pins</string>
+
+    <string name="alert_sent">Alert sent · %1$.4f, %2$.4f</string>
+    <string name="alert_failed">Alert failed: %1$s</string>
+    <string name="alert_no_permission">Location permission is needed to send an alert.</string>
 
     <string name="channel_service_name">Protection active</string>
     <string name="channel_service_desc">Keeps CommunityWatch connected to your suburb while the screen is off.</string>
     <string name="channel_alerts_name">Neighbourhood alerts</string>
-    <string name="channel_alerts_desc">Emergency panic alerts and incident reports from your suburb.</string>
+    <string name="channel_alerts_desc">Emergency alerts and incident reports from your suburb.</string>
 
     <string name="service_notification_title">CommunityWatch is active</string>
     <string name="service_notification_text">Connected to your neighbourhood network.</string>
