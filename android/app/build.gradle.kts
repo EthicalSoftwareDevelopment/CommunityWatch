@@ -1,6 +1,8 @@
+import java.io.File
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
@@ -8,16 +10,15 @@ plugins {
 
 android {
     namespace = "com.communitywatch.app"
-    compileSdk = 34
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.communitywatch.app"
-        minSdk = 26          // Android 8.0 — see REQUIREMENTS.md §NFR-7
-        targetSdk = 34
+        minSdk = 26          // Android 8.0 - see REQUIREMENTS.md section NFR-7
+        targetSdk = 37
         versionCode = 1
         versionName = "0.1.0"
 
-        // Populated by the UniFFI bindgen step (Phase 0, task 0.4).
         ndk {
             abiFilters += listOf("arm64-v8a", "x86_64")
         }
@@ -40,10 +41,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-
     buildFeatures {
         compose = true
     }
@@ -53,25 +50,62 @@ android {
     }
 }
 
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
+}
+
 // ---------------------------------------------------------------------------
-// Rust/UniFFI wiring (Phase 0, tasks 0.4–0.5).
-//
-// Uncomment once the Gradle wrapper and NDK are installed. The task compiles the
-// Rust core for each ABI and drops the resulting .so files into jniLibs; Kotlin
-// bindings are generated into the ignored `uniffi/` package.
+// Rust/UniFFI wiring (NEXT_STEPS.md section 9). Gated behind -PbuildRust so the
+// UI-only app builds without the Android NDK / Rust Android targets:
+//   gradlew :app:assembleDebug -PbuildRust=false
+// Requires: rustup targets aarch64-linux-android + x86_64-linux-android,
+// `cargo install cargo-ndk`, and an Android NDK (env ANDROID_NDK_HOME or under
+// <sdk>/ndk). The UniFFI Kotlin bindings must exist once (scripts/gen-bindings.ps1).
 // ---------------------------------------------------------------------------
-// val rustTargets = mapOf("arm64-v8a" to "aarch64-linux-android", "x86_64" to "x86_64-linux-android")
-// tasks.register("buildRustCore") {
-//     doLast {
-//         rustTargets.forEach { (abi, target) ->
-//             exec {
-//                 workingDir = rootProject.file("../rust")
-//                 commandLine("cargo", "ndk", "-t", abi, "-o",
-//                     "app/src/main/jniLibs", "build", "--release", "-p", "communitywatch-core")
-//             }
-//         }
-//     }
-// }
+val buildRust = (findProperty("buildRust") as String? ?: "true").toBoolean()
+
+if (buildRust) {
+    val repoRoot = rootProject.projectDir.parentFile
+
+    val localProps = Properties().apply {
+        val f = rootProject.file("local.properties")
+        if (f.exists()) f.inputStream().use { load(it) }
+    }
+    val sdkDir: String? = localProps.getProperty("sdk.dir")
+        ?: System.getenv("ANDROID_HOME")
+        ?: System.getenv("ANDROID_SDK_ROOT")
+
+    val ndkDir: File? = run {
+        val envNdk = System.getenv("ANDROID_NDK_HOME") ?: System.getenv("ANDROID_NDK_ROOT")
+        when {
+            envNdk != null -> File(envNdk)
+            sdkDir != null -> File(sdkDir, "ndk").listFiles()
+                ?.filter { it.isDirectory }?.maxByOrNull { it.name }
+            else -> null
+        }
+    }
+
+    val buildRustCore = tasks.register<Exec>("buildRustCore") {
+        group = "build"
+        description = "Cross-compiles the Rust UniFFI cdylib for Android (arm64-v8a + x86_64)."
+        workingDir = repoRoot
+        if (ndkDir != null) {
+            environment("ANDROID_NDK_HOME", ndkDir.absolutePath)
+            environment("ANDROID_NDK_ROOT", ndkDir.absolutePath)
+        }
+        commandLine(
+            "cargo", "ndk",
+            "-t", "arm64-v8a", "-t", "x86_64",
+            "-o", file("src/main/jniLibs").absolutePath,
+            "build", "--release", "-p", "communitywatch-ffi",
+        )
+    }
+    tasks.matching { it.name == "preBuild" }.configureEach {
+        dependsOn(buildRustCore)
+    }
+}
 
 dependencies {
     implementation(libs.androidx.core.ktx)
@@ -100,8 +134,14 @@ dependencies {
     implementation(libs.datastore.preferences)
     implementation(libs.maplibre)
 
-    // UniFFI-generated bindings depend on JNA.
-    implementation(libs.jna)
+    // JNA AAR bundles libjnidispatch.so for Android ABIs (the plain JAR does not).
+    implementation("net.java.dev.jna:jna:${libs.versions.jna.get()}@aar")
 
     testImplementation(libs.junit)
+
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation(libs.compose.ui.test.junit4)
+    debugImplementation(libs.compose.ui.test.manifest)
 }
