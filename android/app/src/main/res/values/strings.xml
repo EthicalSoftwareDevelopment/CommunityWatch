@@ -3,7 +3,22 @@
     <string name="app_name">CommunityWatch</string>
     <string name="demo_banner">Experimental demo — not for real-life safety use. See DISCLAIMER.md.</string>
     <string name="panic_button_label">PANIC</string>
-    <string name="panic_hint">Press and hold to alert your suburb</string>
+    <string name="panic_hint">Demo only — no alert is sent yet.</string>
+
+    <string name="tab_home">Home</string>
+    <string name="tab_forum">Forum</string>
+    <string name="tab_map">Map</string>
+
+    <string name="node_offline">P2P node: offline</string>
+    <string name="node_online">P2P node: online</string>
+    <string name="node_starting">P2P node: starting…</string>
+    <string name="node_error">P2P node: error</string>
+
+    <string name="forum_placeholder">Message your suburb…</string>
+    <string name="forum_send">Send</string>
+
+    <string name="map_hint">Tap the map to drop a crime pin</string>
+    <string name="map_clear">Clear pins</string>
 
     <string name="channel_service_name">Protection active</string>
     <string name="channel_service_desc">Keeps CommunityWatch connected to your suburb while the screen is off.</string>

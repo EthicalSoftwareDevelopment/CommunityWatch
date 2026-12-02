@@ -5,6 +5,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.os.Build
 import dagger.hilt.android.HiltAndroidApp
+import org.maplibre.android.MapLibre
 
 /**
  * Application entry point and Hilt dependency-injection root.
@@ -17,6 +18,8 @@ class CommunityWatchApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // MapLibre must be initialised before any MapView is created.
+        MapLibre.getInstance(this)
         createNotificationChannels()
     }
 
