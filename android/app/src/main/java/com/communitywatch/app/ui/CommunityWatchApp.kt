@@ -12,11 +12,13 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,7 +31,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.communitywatch.app.R
+import com.communitywatch.app.ui.theme.DarkInk
 import com.communitywatch.app.ui.theme.SkyBlue
+import com.communitywatch.app.ui.theme.SurfaceBlue
+import com.communitywatch.app.ui.theme.TopBarBlue
 import kotlinx.coroutines.launch
 
 private enum class Tab(val labelRes: Int, val icon: ImageVector) {
@@ -47,22 +52,37 @@ fun CommunityWatchApp(viewModel: MainViewModel = hiltViewModel()) {
     val context = LocalContext.current
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name)) }) },
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.app_name)) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = TopBarBlue,
+                    titleContentColor = DarkInk,
+                ),
+            )
+        },
         bottomBar = {
-            NavigationBar {
+            NavigationBar(containerColor = TopBarBlue) {
                 Tab.entries.forEach { t ->
                     NavigationBarItem(
                         selected = tab == t,
                         onClick = { tab = t },
                         icon = { Icon(t.icon, contentDescription = null) },
                         label = { Text(stringResource(t.labelRes)) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = DarkInk,
+                            selectedTextColor = DarkInk,
+                            unselectedIconColor = DarkInk.copy(alpha = 0.55f),
+                            unselectedTextColor = DarkInk.copy(alpha = 0.75f),
+                            indicatorColor = SurfaceBlue,
+                        ),
                     )
                 }
             }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
-        // Shared pale sky-blue background for every tab (Home / Forum / Map).
+        // Shared app background for every tab.
         Box(
             Modifier
                 .fillMaxSize()

@@ -30,14 +30,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.communitywatch.app.R
-import com.communitywatch.app.ui.theme.AlertGreen
-import com.communitywatch.app.ui.theme.AlertGreenPressed
+import com.communitywatch.app.ui.theme.AccentTeal
+import com.communitywatch.app.ui.theme.AlertPressed
 import kotlinx.coroutines.delay
 
 /**
- * Green one-tap control that sends the device current location to the suburb.
- * The circle darkens while it is pressed (and briefly after a tap) to confirm
- * the press.
+ * ALERT control: sends the device current location to the suburb. The circle is
+ * [AccentTeal] at rest and turns [AlertPressed] for two seconds after a press,
+ * confirming that the alert was sent.
  */
 @Composable
 fun AlertButton(
@@ -49,7 +49,7 @@ fun AlertButton(
     var flash by remember { mutableStateOf(false) }
     LaunchedEffect(flash) {
         if (flash) {
-            delay(450)
+            delay(2000)
             flash = false
         }
     }
@@ -59,7 +59,7 @@ fun AlertButton(
         modifier = modifier
             .size(200.dp)
             .clip(CircleShape)
-            .background(if (active) AlertGreenPressed else AlertGreen)
+            .background(if (active) AlertPressed else AccentTeal)
             .selectable(
                 selected = false,
                 onClick = {

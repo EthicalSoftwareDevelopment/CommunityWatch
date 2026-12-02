@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.communitywatch.app.R
+import com.communitywatch.app.ui.theme.SurfaceBlue
 
 private data class Post(
     val author: String,
@@ -104,7 +105,7 @@ private fun PostCard(post: Post) {
         colors = if (post.you) {
             CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
         } else {
-            CardDefaults.cardColors()
+            CardDefaults.cardColors(containerColor = SurfaceBlue)
         },
     ) {
         Column(Modifier.padding(12.dp)) {
